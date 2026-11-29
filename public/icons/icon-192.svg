@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="32" fill="#09090b"/>
+  <rect x="8" y="8" width="176" height="176" rx="26" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.3"/>
+  <text x="96" y="118" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="64" fill="white" letter-spacing="-2">CX</text>
+  <rect x="36" y="148" width="120" height="2" rx="1" fill="#22d3ee" opacity="0.4"/>
+</svg>

@@ -1,0 +1,159 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────
+//  CORE MODELS
+// ─────────────────────────────────────────────────
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String    // Hashed for 'serious' auth
+  role      UserRole  @default(OWNER)
+  projects  Project[]
+  createdAt DateTime  @default(now())
+}
+
+enum UserRole {
+  OWNER
+  COORDINATOR
+  WORKER
+}
+
+model Company {
+  id             String   @id @default(cuid())
+  name           String
+  pin            String   @unique // 6-digit access PIN
+  color          String   @default("#22d3ee")
+  specialization String
+  teams          Team[]
+  zones          Zone[]
+  tasks          Task[]
+}
+
+model Project {
+  id              String        @id @default(cuid())
+  name            String
+  location        String
+  status          ProjectStatus @default(NORMAL)
+  progress        Int           @default(0)
+  imageUrl        String?
+  ownerId         String
+  owner           User          @relation(fields: [ownerId], references: [id])
+  floors          Floor[]
+  zones           Zone[]
+  activities      Activity[]
+  createdAt       DateTime      @default(now())
+}
+
+model Floor {
+  id        String   @id @default(cuid())
+  name      String
+  level     Int
+  imageUrl  String?
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+}
+
+model Zone {
+  id              String      @id @default(cuid())
+  name            String
+  status          ZoneStatus  @default(READY)
+  x               Float       @default(0)
+  y               Float       @default(0)
+  projectId       String
+  project         Project     @relation(fields: [projectId], references: [id])
+  companyId       String?
+  company         Company?    @relation(fields: [companyId], references: [id])
+  teams           Team[]
+  tasks           Task[]
+  deadline        DateTime?
+  lastUpdate      DateTime    @updatedAt
+}
+
+model Team {
+  id             String     @id @default(cuid())
+  name           String
+  specialization String
+  members        Int        @default(1)
+  status         TeamStatus @default(AVAILABLE)
+  companyId      String
+  company        Company    @relation(fields: [companyId], references: [id])
+  zoneId         String?
+  zone           Zone?      @relation(fields: [zoneId], references: [id])
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String     @default("Nový úkol")
+  description String?
+  status      TaskStatus @default(PENDING)
+  photoUrls   String[]
+  zoneId      String
+  zone        Zone       @relation(fields: [zoneId], references: [id])
+  companyId   String?
+  company     Company?   @relation(fields: [companyId], references: [id])
+  checkItems  CheckItem[]
+  createdAt   DateTime   @default(now())
+}
+
+model CheckItem {
+  id      String  @id @default(cuid())
+  label   String
+  isDone  Boolean @default(false)
+  taskId  String
+  task    Task    @relation(fields: [taskId], references: [id])
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  type        String   // activity type (e.g., 'zone_status')
+  title       String
+  description String?
+  severity    String   @default("normal")
+  actor       String?
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  timestamp   DateTime @default(now())
+}
+
+// ─────────────────────────────────────────────────
+//  ENUMS (Native DB Enums for PG)
+// ─────────────────────────────────────────────────
+
+enum ProjectStatus {
+  NORMAL
+  WARNING
+  CRITICAL
+}
+
+enum ZoneStatus {
+  READY
+  WAITING
+  BLOCKED
+  IN_PROGRESS
+  DONE
+}
+
+enum TeamStatus {
+  AVAILABLE
+  BUSY
+  AWAY
+  OFFLINE
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  BLOCKED
+}
