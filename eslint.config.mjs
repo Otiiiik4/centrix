@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Landing page is a separate Next.js app
+    "landing/**",
   ]),
 ]);
 

@@ -81,7 +81,7 @@ Then open <http://localhost:3000>.
 
 ## Related
 
-- **GetCentrix**: the landing page that presents Centrix.
+- [`landing/`](landing): **GetCentrix**, the landing page that presents Centrix. It is a separate Next.js app with its own `package.json`; run it with `cd landing && npm install && npm run dev`.
 
 ## License
 
